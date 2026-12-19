@@ -68,7 +68,7 @@ window.CB = window.CB || {};
     return h('div.code-card', h('h3', 'Save your recovery code'), h('p', 'It is the only way back in if you forget your password, and it is shown just this once.'), h('p.code', freshCode),
       h('div.row',
         h('button.btn', { type: 'button', onclick: function () { ui.copy(freshCode).then(function (ok) { ui.toast(ok ? 'Recovery code copied.' : 'Select the code and copy it by hand.'); }); } }, 'Copy code'),
-        h('button.btn.primary', { type: 'button', onclick: function () { freshCode = null; ui.refresh(); } }, 'I have saved it')));
+        h('button.btn.primary', { type: 'button', onclick: function () { freshCode = null; ui.refresh(); if (!ui.taste.get()) ui.tasteQuiz(); } }, 'I have saved it')));
   }
   function status() {
     var s = sync.state(), at = sync.lastSaved();

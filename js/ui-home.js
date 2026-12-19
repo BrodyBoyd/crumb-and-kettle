@@ -99,6 +99,7 @@ window.CB = window.CB || {};
             h('a.btn', { href: '#/recipes' }, ui.icon('book', 2), 'All recipes'),
             h('button.btn.primary', { type: 'button', onclick: function () { ui.surprise(); } }, ui.icon('dice', 2), 'Surprise me')),
           h('div.home-top', slotsPanel(), feature(CB.engine.daily(now))),
+          ui.tasteShelf(day),
           h('section.panel', { 'aria-labelledby': 'feel-h' }, h('h2', { id: 'feel-h' }, 'What are you in the mood for?'),
             h('div.feel-grid', ui.FEELS.map(function (x) {
               return h('a.feel', { href: ui.q.href({ feels: [x[0]] }), class: 'f-' + x[0] }, ui.icon('feel-' + x[0], 3), h('span', h('strong', x[1]), h('small', x[2])), h('span.count', ui.num(f.feels[x[0]])));

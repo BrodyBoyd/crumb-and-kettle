@@ -69,10 +69,13 @@ window.CB = window.CB || {};
     CB.store.DAYS.forEach(function (d) { out.plan[d] = mergeDay(own(base.plan, d), own(mine.plan, d), own(theirs.plan, d), shared); });
     var bs = base.settings || {}, ms = mine.settings || {}, ts = theirs.settings || {};
     var items = mergeMap(itemMap(bs.extraItems), itemMap(ms.extraItems), itemMap(ts.extraItems), function (b, m, t) { return m || t; });
+    // Tastes are answered as a whole; if both devices changed them, the newer answers win.
+    var mt = ms.taste, tt = ts.taste, taste = same(mt, tt) || same(mt, bs.taste) ? tt : same(tt, bs.taste) ? mt : !mt ? tt : !tt ? mt : (mt.at || 0) >= (tt.at || 0) ? mt : tt;
     out.settings = {
       extraItems: Object.keys(items).map(function (k) { return items[k]; }),
       recent: same(ms.recent, bs.recent) && ts.recent ? ts.recent : Array.from(new Set(arr(ms.recent).concat(arr(ts.recent)))).slice(0, 12)
     };
+    if (taste) out.settings.taste = taste;
     return out;
   }
 
@@ -81,6 +84,7 @@ window.CB = window.CB || {};
   function snapshot() {
     var d = raw(), s = {};
     SHARED.forEach(function (k) { s[k] = arr(own(d.settings, k)); });
+    if (own(d.settings, 'taste')) s.taste = d.settings.taste;
     d.settings = s;
     return d;
   }
@@ -93,6 +97,7 @@ window.CB = window.CB || {};
     out.plan = {};
     CB.store.DAYS.forEach(function (k) { out.plan[k] = arr(own(d.plan, k)); });
     out.settings = { extraItems: arr(s.extraItems), recent: arr(s.recent) };
+    if (s.taste) out.settings.taste = s.taste;
     return out;
   }
   var quietUntil = 0, applying = false;
@@ -100,14 +105,14 @@ window.CB = window.CB || {};
     var now = snapshot(), changed = {}, any = false;
     Object.keys(next).forEach(function (a) { if (!same(next[a], now[a])) { changed[a] = next[a]; any = true; } });
     if (!any) return;
-    if (changed.settings) changed.settings = Object.assign({}, raw().settings, changed.settings);
+    if (changed.settings) { var mine = raw().settings; delete mine.taste; changed.settings = Object.assign(mine, changed.settings); }
     quietUntil = Date.now() + 1500; applying = true;
     try { CB.store.importJSON(JSON.stringify({ app: 'cozy-cookbook', version: 1, data: changed })); } finally { applying = false; }
   }
   function isEmpty(d) {
     return !SETS.some(function (a) { return d[a].length; }) &&
       !['cooked', 'rating', 'notes'].some(function (a) { return Object.keys(d[a]).length; }) &&
-      !Object.keys(d.plan).some(function (k) { return d.plan[k].length; }) && !d.settings.extraItems.length;
+      !Object.keys(d.plan).some(function (k) { return d.plan[k].length; }) && !d.settings.extraItems.length && !d.settings.taste;
   }
 
   /* ---------- who is signed in: {user, uid, token, rev, base}; token is null after signing out ---------- */

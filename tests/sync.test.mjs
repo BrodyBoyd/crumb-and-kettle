@@ -45,6 +45,12 @@ test('shopping extras merge by item', () => {
   const r = M(s(a('Foil', false), a('Bags', false)), s(a('Foil', true), a('Bags', false)), s(a('Foil', false), a('Salt', false)));
   assert.deepEqual(r.settings.extraItems, [a('Foil', true), a('Salt', false)]);
 });
+test('tastes: one-sided changes and removals win, newer answers win a clash', () => {
+  const t = (taste) => D({ settings: { extraItems: [], recent: [], ...(taste && { taste }) } }), a = { at: 1, feels: ['cozy'] }, b = { at: 2, feels: ['spicy'] }, c = { at: 3, feels: ['light'] };
+  assert.deepEqual(M(t(a), t(b), t(a)).settings.taste, b); assert.deepEqual(M(t(a), t(a), t(b)).settings.taste, b);
+  assert.deepEqual(M(t(a), t(c), t(b)).settings.taste, c); assert.deepEqual(M(null, t(a), t(b)).settings.taste, b);
+  assert.deepEqual(M(null, t(a), {}).settings.taste, a); assert.ok(!('taste' in M(t(a), t(), t(a)).settings)); assert.ok(!('taste' in M(t(a), t(a), t()).settings));
+});
 test('merging settles: once applied, merging again changes nothing', () => {
   const base = D({ favorites: ['a'], notes: { x: '1' } }), mine = D({ favorites: ['b'], notes: { x: '2' } }), theirs = D({ favorites: ['a', 'c'], notes: { x: '3' } });
   const once = M(base, mine, theirs);

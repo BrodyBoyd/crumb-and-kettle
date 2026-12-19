@@ -142,3 +142,13 @@ html.locked .toasts { bottom: 112px; }
 .cook-row.me { border-color: #3f7a2c; background: #eef3cf; } .cook-rank { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; }
 .cook-who, .cook-dish { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .you { margin-left: 8px; padding: 1px 8px; background: #3f7a2c; color: #fff; font-size: .78rem; }
 @media (max-width: 600px) { .cook-row { grid-template-columns: 64px minmax(0, 1fr); } .cook-dish { grid-column: 2; } .tabs a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- tastes ---------- */
+.quiz { display: grid; gap: 14px; } .quiz h3 { font-size: 1.5rem; } .quiz h3:focus { outline: none; } .quiz p { margin: 0; } .quiz-body { display: grid; gap: 16px; } .quiz .chip { min-height: 46px; }
+.quiz-steps { display: flex; gap: 5px; } .quiz-steps span { flex: 1; height: 10px; background: var(--paper-3); } .quiz-steps .on { background: var(--leaf); }
+.time-picks { display: grid; gap: 10px; } .time-pick { display: flex; gap: 14px; align-items: center; min-height: 60px; padding: 10px 16px; background: var(--paper-hi); border: 3px solid var(--wood-4); cursor: pointer; }
+.time-pick:has(:checked) { border-color: var(--leaf); background: #eef3cf; } .time-pick input { width: 24px; height: 24px; accent-color: var(--leaf); } .time-pick small { display: block; }
+.taste-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; } .taste-ask > div:nth-of-type(1) { flex: 1 1 260px; } .taste-ask p { margin: 4px 0 0; }
+.headlink { background: none; border: 0; padding: 8px 4px; min-height: 42px; font: 600 1rem var(--body); color: #ffe09a; text-decoration: underline; cursor: pointer; } .why { font-size: .9rem; font-style: italic; color: var(--ink-2); margin: 0; }
+#picked { scroll-margin-top: calc(var(--bar-h) + 12px); }
+@media (max-width: 559px) { .quiz .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

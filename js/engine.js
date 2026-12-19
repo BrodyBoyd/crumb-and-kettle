@@ -575,6 +575,46 @@ window.CB = window.CB || {};
     return recipes[idx[Math.floor(x * idx.length)]];
   }
 
+  // Dishes for a set of tastes: {feels, cuisines, likes, avoid, diets, maxMin}. Diets and avoided
+  // ingredients are strict. The rest is a score, with variety, so one answer never fills the whole list.
+  // Returns [{recipe, why: {feel, cuisine, likes, time}}].
+  function recommend(t, opts) {
+    ensure();
+    t = t || {}; opts = opts || {};
+    var n = opts.n > 0 ? Math.floor(opts.n) : 8, seed = String(opts.seed === undefined ? '' : opts.seed), st = CB.store;
+    var p = parseQuery({ exclude: t.avoid, diets: t.diets }), feels = arr(t.feels), likes = arr(t.likes), max = Number(t.maxMin) || 0;
+    var cuisines = new Set(arr(t.cuisines).map(fold)), loved = new Set(), pool = [];
+    var fav = new Set(st ? st.favorites.all() : []);
+    recipes.forEach(function (r, i) { if (meta[i].cuisine && (fav.has(r.id) || st && st.rating.get(r.id) >= 4)) loved.add(meta[i].cuisine); });
+    recipes.forEach(function (r, i) {
+      if (!passesBase(p, r, i)) return;
+      var m = meta[i], rated = st ? st.rating.get(r.id) : 0;
+      if (rated && rated <= 2) return;
+      var f = feels.filter(function (x) { return arr(r.feels).indexOf(x) >= 0; }), l = likes.filter(function (k) { return m.found.has(k); });
+      var why = { feel: f.length ? f[hash(seed + r.id) % f.length] : null, cuisine: cuisines.has(m.cuisine) ? r.cuisine : null, likes: l, time: false };
+      var s = (f.length ? 3 + Math.min(1, f.length - 1) * 1.5 : 0) + (why.cuisine ? 4 : 0) + (l.length ? 2.5 + Math.min(2, l.length - 1) : 0);
+      if (max && typeof r.totalMin === 'number') { if (r.totalMin <= max) { s += 2; why.time = true; } else s -= r.totalMin > max * 1.5 ? 4 : 1; }
+      if (loved.has(m.cuisine)) s += 1;
+      if (m.photo) s += 1;
+      if (r.type === 'sauce' || r.type === 'drink') s -= 4;
+      if (r.type === 'dessert' && feels.length && feels.indexOf('sweet') < 0 && feels.indexOf('indulgent') < 0) s -= 2.5;
+      if (fav.has(r.id)) s -= 2; // already found
+      if (st && st.cooked.count(r.id)) s -= 3;
+      pool.push({ recipe: r, why: why, s: s + hash(seed + '|' + r.id) / 4294967296 * 2.5, c: m.cuisine });
+    });
+    pool.sort(function (a, b) { return b.s - a.s || compareText(a.recipe.id, b.recipe.id); });
+    pool = pool.slice(0, Math.max(150, n * 4));
+    var res = [], types = {}, places = {};
+    while (res.length < n && pool.length) {
+      var best = 0, top = -Infinity;
+      pool.forEach(function (x, i) { var v = x.s - (types[x.recipe.type] || 0) * 0.8 - (x.c ? (places[x.c] || 0) * (x.why.cuisine ? 0.4 : 1.2) : 0); if (v > top) { top = v; best = i; } });
+      var x = pool.splice(best, 1)[0];
+      types[x.recipe.type] = (types[x.recipe.type] || 0) + 1; places[x.c] = (places[x.c] || 0) + 1;
+      res.push({ recipe: x.recipe, why: x.why });
+    }
+    return res;
+  }
+
   function daily(date) {
     ensure();
     var day, iso = typeof date === 'string' && /^(\d{4})-(\d\d)-(\d\d)/.exec(date);
@@ -989,7 +1029,7 @@ window.CB = window.CB || {};
   CB.engine = {
     TYPES: TYPES.slice(), FEELS: FEELS.slice(), DIETS: DIETS.slice(), CATEGORIES: CATEGORIES.slice(),
     init: init, search: search, facets: facets, pantry: pantry, suggestIngredients: suggestIngredients, similar: similar,
-    get: get, random: random, daily: daily, scaleIngredient: scaleIngredient, shoppingList: shoppingList, timersIn: timersIn,
+    get: get, random: random, daily: daily, recommend: recommend, scaleIngredient: scaleIngredient, shoppingList: shoppingList, timersIn: timersIn,
     ingredient: function (key) { ensure(); return ingByKey.get(key) || null; },
     isStaple: function (key) { return isStaple(key); }
   };

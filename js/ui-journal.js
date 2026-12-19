@@ -48,7 +48,7 @@ window.CB = window.CB || {};
             a.done ? h('p.got-it', ui.icon('check', 1), 'Earned') : h('div.meter', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': g, 'aria-valuenow': v, 'aria-label': a.name }, h('span', { style: { width: 100 * v / g + '%' } }), h('em', v + ' / ' + g))));
         }));
       } else if (tab === 'leaderboard') body = ui.leaderboard();
-      else body = h('div.account-page', ui.accountPanel(), backup());
+      else body = h('div.account-page', ui.accountPanel(), ui.tastePanel(), backup());
       ui.append(root, h('div.wrap', ui.pageHead('Journal', null, 'book'),
         h('section.panel.wood.level', { 'aria-label': 'Cooking level' }, h('span.level-badge', h('small', 'Level'), String(p.level)), h('div.level-text', h('strong', p.title), h('div.meter', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-label': 'Progress to next level' }, h('span', { style: { width: pct + '%' } }), h('em', p.needed ? p.intoLevel + ' / ' + p.needed + ' to level ' + (p.level + 1) : 'Top level')), h('p', 'Cook dishes and try new cuisines to level up.'))),
         h('nav.seg.tabs', { 'aria-label': 'Journal sections' }, TABS.map(function (t) { return h('a', { href: '#/journal?tab=' + t[0], 'aria-current': t[0] === tab ? 'page' : null }, ui.icon(t[2], 2), t[1]); })),
