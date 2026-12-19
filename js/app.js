@@ -124,7 +124,7 @@ window.CB = window.CB || {};
     ui.append(document.getElementById('topbar'), h('div.topbar-in',
       h('a.brand', { href: '#/', 'data-nav': 'home' }, ui.icon('pot', 2), h('span', ui.SITE)),
       h('nav.topnav', { 'aria-label': 'Main' }, NAV.map(function (n) { return link(n, 'topnav-a'); })),
-      h('div.tools', ui.catButton(3), h('button.btn-icon', { type: 'button', 'aria-label': 'Season, time and sound', onclick: settings }, h('span', { id: 'season-icon' })))));
+      h('div.tools', ui.catButton(3), ui.accountButton(), h('button.btn-icon', { type: 'button', 'aria-label': 'Season, time and sound', onclick: settings }, h('span', { id: 'season-icon' })))));
     ui.append(document.getElementById('tabbar'), NAV.map(function (n) { return link(n, 'tab-a'); }));
     ui.append(document.getElementById('footer'), h('div.wrap',
       h('p', 'Recipes and photos from ', h('a', { href: 'https://www.themealdb.com/', target: '_blank', rel: 'noopener noreferrer' }, 'TheMealDB'), ', and from a public-domain collection. Each recipe page credits its source.'),
@@ -138,7 +138,7 @@ window.CB = window.CB || {};
     CB.engine.init(CB.DATA);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     views = ui.session.get('views', {}) || {};
-    chrome(); ui.season.apply(); ui.initTips(); ui.timers.init(); ui.watchProgress();
+    chrome(); ui.season.apply(); ui.initTips(); ui.timers.init(); ui.watchProgress(); ui.initAccount();
     var st = history.state; if (!st || !st.k) { st = { k: newKey(), depth: 0 }; history.replaceState(st, '', location.hash || '#/'); }
     entry = st.k; shownHash = location.hash || '#/';
     show(views[entry] || null); started = true;

@@ -1,7 +1,20 @@
-# Render settings: a static site with nothing to build.
+# Render settings. The cookbook is a static site; the API adds accounts, syncing and the leaderboard.
 services:
   - type: web
     name: crumb-and-kettle
     runtime: static
     buildCommand: "true"
     staticPublishPath: .
+  - type: web
+    name: crumb-and-kettle-api # if this address changes, update js/config.js
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: node index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI # typed into Render by hand, never stored here
+        sync: false
+      - key: DB_NAME
+        value: crumb-and-kettle

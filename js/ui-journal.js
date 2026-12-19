@@ -3,7 +3,7 @@ window.CB = window.CB || {};
 (function (CB) {
   'use strict';
   var ui = CB.ui, h = ui.h;
-  var TABS = [['favorites', 'Favorites', 'heart'], ['cooked', 'Cooked', 'chef-hat'], ['achievements', 'Achievements', 'trophy'], ['backup', 'Backup', 'chest']];
+  var TABS = [['favorites', 'Favorites', 'heart'], ['cooked', 'Cooked', 'chef-hat'], ['achievements', 'Achievements', 'trophy'], ['leaderboard', 'Leaderboard', 'star'], ['account', 'Account', 'chest']];
 
   function recipes(ids) { return ids.map(function (x) { return CB.engine.get(x && x.id ? x.id : x); }).filter(Boolean); }
   function cookedIds() {
@@ -21,17 +21,18 @@ window.CB = window.CB || {};
         me.value = ''; if (ok) ui.refresh();
       });
     } });
-    return h('div.panel.backup', h('h2', 'Keep a copy'), h('p', 'Favorites, notes, ratings, your pantry and your meal plan are saved in this browser only. Save a copy to keep them safe or move them to another device.'),
+    return h('div.panel.backup', h('h2', 'Keep a copy'), h('p', 'Save your favorites, notes, ratings, pantry and meal plan to a file. You do not need an account for this.'),
       h('div.row', h('button.btn.primary', { type: 'button', onclick: function () {
         var a = h('a', { download: 'cookbook-backup-' + new Date().toISOString().slice(0, 10) + '.json' }), url = URL.createObjectURL(new Blob([CB.store.exportJSON()], { type: 'application/json' }));
         a.href = url; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      } }, 'Save a copy'), file, h('label.btn', { for: 'imp' }, 'Load a copy')), h('p.fine', 'Loading a copy replaces what is here now.'));
+      } }, 'Save a copy'), file, h('label.btn', { for: 'imp' }, 'Load a copy')), h('p.fine', 'Loading a copy replaces what is here now, and in your account if you are signed in.'));
   }
 
   ui.pages.journal = {
     title: 'Journal',
     render: function (root, ctx) {
       var p = CB.store.progress(), tab = ctx.params.get('tab');
+      if (tab === 'backup') tab = 'account';
       if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'favorites';
       var pct = p.needed ? Math.min(100, Math.round(100 * p.intoLevel / p.needed)) : 100, body;
       if (tab === 'favorites') {
@@ -46,7 +47,8 @@ window.CB = window.CB || {};
           return h('li.award', { class: a.done ? 'got' : '' }, h('span.slot-box', ui.icon(a.icon || 'trophy', 3)), h('div', h('h3', a.name), h('p', a.desc),
             a.done ? h('p.got-it', ui.icon('check', 1), 'Earned') : h('div.meter', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': g, 'aria-valuenow': v, 'aria-label': a.name }, h('span', { style: { width: 100 * v / g + '%' } }), h('em', v + ' / ' + g))));
         }));
-      } else body = backup();
+      } else if (tab === 'leaderboard') body = ui.leaderboard();
+      else body = h('div.account-page', ui.accountPanel(), backup());
       ui.append(root, h('div.wrap', ui.pageHead('Journal', null, 'book'),
         h('section.panel.wood.level', { 'aria-label': 'Cooking level' }, h('span.level-badge', h('small', 'Level'), String(p.level)), h('div.level-text', h('strong', p.title), h('div.meter', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-label': 'Progress to next level' }, h('span', { style: { width: pct + '%' } }), h('em', p.needed ? p.intoLevel + ' / ' + p.needed + ' to level ' + (p.level + 1) : 'Top level')), h('p', 'Cook dishes and try new cuisines to level up.'))),
         h('nav.seg.tabs', { 'aria-label': 'Journal sections' }, TABS.map(function (t) { return h('a', { href: '#/journal?tab=' + t[0], 'aria-current': t[0] === tab ? 'page' : null }, ui.icon(t[2], 2), t[1]); })),
@@ -61,9 +63,9 @@ window.CB = window.CB || {};
     p.achievements.forEach(function (a) { if (a.done) seen[a.id] = 1; });
     var check = ui.debounce(function () {
       if (busy) return; busy = true;
-      var q = CB.store.progress();
-      q.achievements.forEach(function (a) { if (a.done && !seen[a.id]) { seen[a.id] = 1; ui.sound('win'); ui.toast({ kind: 'award-toast', icon: a.icon || 'trophy', title: 'Achievement: ' + a.name, text: a.desc, ms: 6000 }); } });
-      if (q.level > level) { ui.cat('level'); ui.toast({ kind: 'award-toast', icon: 'star', title: 'Level ' + q.level + '!', text: 'You are now: ' + q.title, ms: 6000 }); }
+      var q = CB.store.progress(), quiet = CB.sync.quiet(); // earned on another device: already celebrated there
+      q.achievements.forEach(function (a) { if (a.done && !seen[a.id]) { seen[a.id] = 1; if (quiet) return; ui.sound('win'); ui.toast({ kind: 'award-toast', icon: a.icon || 'trophy', title: 'Achievement: ' + a.name, text: a.desc, ms: 6000 }); } });
+      if (q.level > level && !quiet) { ui.cat('level'); ui.toast({ kind: 'award-toast', icon: 'star', title: 'Level ' + q.level + '!', text: 'You are now: ' + q.title, ms: 6000 }); }
       level = q.level; busy = false;
     }, 250);
     CB.store.on(check);

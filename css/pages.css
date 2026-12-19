@@ -109,7 +109,7 @@
 .level { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; } .level-badge { display: grid; place-items: center; align-content: center; width: 92px; height: 92px; flex: none; background: var(--gold); color: var(--ink); font: 700 2.5rem/1 var(--head); box-shadow: 0 -4px 0 var(--wood-0), 0 4px 0 var(--wood-0), -4px 0 0 var(--wood-0), 4px 0 0 var(--wood-0), inset 0 4px 0 #ffdf8a; margin: 4px; } .level-badge small { font: 600 .95rem var(--head); } .level-text { flex: 1; display: grid; gap: 8px; min-width: 0; } .level-text strong { font: 600 1.5rem/1.1 var(--head); }
 .tabs { margin: 0 3px 20px; } .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 6px; } .award { display: flex; gap: 16px; background: var(--paper); box-shadow: var(--edge), inset 0 0 0 4px var(--paper-3); padding: 18px; } .award > div { flex: 1; min-width: 0; display: grid; gap: 6px; align-content: start; } .award p { font-size: .94rem; line-height: 1.4; } .award:not(.got) .slot-box .px { filter: grayscale(1) opacity(.55); } .award.got { background: #fff3c2; box-shadow: var(--edge), inset 0 0 0 4px var(--gold); } .got-it { display: flex; align-items: center; gap: 7px; font-weight: 600; color: #35601f; } .backup { display: grid; gap: 16px; max-width: 720px; }
 #imp:focus-visible + .btn { outline: 3px solid #12577d; outline-offset: 5px; }
-@media (max-width: 559px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; } .level-badge { width: 72px; height: 72px; font-size: 2rem; } .level { gap: 14px; } }
+@media (max-width: 559px) { .tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tabs > a { padding-inline: 10px; min-width: 0; } .level-badge { width: 72px; height: 72px; font-size: 2rem; } .level { gap: 14px; } }
 
 /* small phones */
 @media (max-width: 559px) {
@@ -125,3 +125,20 @@ html.locked .toasts { bottom: 112px; }
   .cook-timers .timer { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 6px 8px; } .cook-timers .timer-info { gap: 0 8px; } .cook-timers .timer-info a, .cook-timers .timer-bar { display: none; }
   .cook-timers .timer-time { font-size: 1.5rem; min-width: 0; grid-row: auto; } .cook-timers .timer-label { font-size: .84rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .cook-timers .timer-btns { gap: 4px; } .cook-timers .btn.small { padding-inline: 8px; } .cook-timers .timer-head { min-height: 42px; }
 }
+
+/* ---------- account ---------- */
+.account-page { display: grid; gap: 18px; max-width: 760px; } .account, .account-form { display: grid; gap: 14px; justify-items: start; }
+.account-form { width: 100%; max-width: 440px; } .field { display: grid; gap: 6px; width: 100%; } .field label { font-weight: 600; } .field input { width: 100%; } .field .fine { margin: 0; }
+.keep { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; } .keep small { display: block; } .form-msg { font-weight: 600; color: #8c2417; } .form-msg:empty { display: none; }
+.linkish { background: none; border: 0; padding: 10px 2px; font: inherit; color: #7a3414; text-decoration: underline; cursor: pointer; }
+.code-card { display: grid; gap: 12px; width: 100%; padding: 18px; background: var(--paper-hi); border: 3px dashed var(--wood-2); }
+.code { font-family: ui-monospace, Consolas, monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.account-btn { position: relative; } .account-btn::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border: 2px solid var(--wood-1); background: #b9a488; }
+.account-btn[data-sync="ok"]::after { background: #6cc04a; } .account-btn[data-sync="waiting"]::after { background: #ffc93c; }
+
+/* ---------- leaderboard ---------- */
+.ranks { display: grid; gap: 16px; max-width: 900px; } .cooks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cook-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 14px; background: var(--paper-hi); border: 3px solid var(--wood-4); }
+.cook-row.me { border-color: #3f7a2c; background: #eef3cf; } .cook-rank { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+.cook-who, .cook-dish { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .you { margin-left: 8px; padding: 1px 8px; background: #3f7a2c; color: #fff; font-size: .78rem; }
+@media (max-width: 600px) { .cook-row { grid-template-columns: 64px minmax(0, 1fr); } .cook-dish { grid-column: 2; } .tabs a:last-child:nth-child(odd) { grid-column: 1 / -1; } }

@@ -340,9 +340,10 @@ window.CB = window.CB || {};
     var lv = levelFor(xp);
     return {
       xp: xp, level: lv.level, title: TITLES[Math.min(lv.level, TITLES.length) - 1],
-      intoLevel: lv.into, needed: lv.needed, achievements: achievements
+      intoLevel: lv.into, needed: lv.needed, achievements: achievements, cuisines: cuisines.size
     };
   }
+  function rankFor(xp) { var l = levelFor(xp).level; return { level: l, title: TITLES[Math.min(l, TITLES.length) - 1] }; }
 
   CB.store = {
     DAYS: DAYS.slice(),
@@ -350,7 +351,9 @@ window.CB = window.CB || {};
     pantry: setApi('pantry'), plan: plan, checked: setApi('checked'), settings: settings,
     on: function (fn) { if (typeof fn === 'function' && listeners.indexOf(fn) < 0) listeners.push(fn); },
     off: function (fn) { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); },
+    // Picks up what other tabs saved, without waiting for their event.
+    reload: function () { if (persistent) NAMES.forEach(function (n) { state[n] = load(n); }); },
     isPersistent: function () { return persistent; },
-    exportJSON: exportJSON, importJSON: importJSON, progress: progress
+    exportJSON: exportJSON, importJSON: importJSON, progress: progress, rankFor: rankFor
   };
 })(window.CB);

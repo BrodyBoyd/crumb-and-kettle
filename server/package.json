@@ -1,0 +1,13 @@
+{
+  "name": "crumb-and-kettle-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Accounts and syncing for the Crumb & Kettle cookbook",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.mjs",
+    "test": "node --test"
+  },
+  "dependencies": { "mongodb": "^7.0.0" }
+}
