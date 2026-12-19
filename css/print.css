@@ -1,0 +1,17 @@
+/* Printing: just the recipe, or just the shopping list, in plain ink. */
+@page { margin: 16mm; }
+html { font-size: 11.5pt; } body { background: none !important; color: #000; display: block; padding: 0; }
+.topbar, .tabbar, .footer, .timer-dock, .toasts, .tip, .cook, .skip-link, .crumbs, .actions, .recipe-low, .more-with, .similar, .toolbar, .add-item, .btn, .btn-icon, .linkish, .fav, .result-count, .browse-bar, .filters, .hero, .grid-more { display: none !important; }
+* { box-shadow: none !important; text-shadow: none !important; }
+.wrap, .page, .panel, .panel.wood, .page-head, .section-head { padding: 0 !important; margin: 0 0 10px !important; max-width: none; color: #000; background: none !important; }
+.book { display: block; padding: 0; margin: 0; background: none; }
+.page { display: block; } .book > .page > * { padding: 0; background: none; }
+.book { display: flex; flex-direction: column; } .page-left, .page-right { display: contents; }
+.recipe-head { order: 0; gap: 6px; margin-bottom: 12px; } .recipe-head h1 { font-size: 22pt !important; } .recipe-head .chips { display: none; }
+.photo-full { display: none; } .ing-section { order: 1; margin-bottom: 14px; } .book .page-right > section { order: 2; }
+.ings { columns: 2; } .ings li, .steps li, .shop-group { break-inside: avoid; } .ings label { padding: 2px 0; min-height: 0; border: 0; gap: 8px; } .ings input, .ticks input { width: 11px !important; height: 11px !important; border: 1px solid #000 !important; background: none !important; } .ings .px, .facts .px { display: none; } .ings input:checked ~ span { text-decoration: none; color: #000; }
+.facts { border: 0; padding: 0; gap: 4px 20px; } .facts div { display: flex; } .scaler-n { text-align: left; }
+.steps { gap: 8px; } .steps li { grid-template-columns: 24px 1fr; gap: 6px; } .step-n { width: auto; height: auto; margin: 0; padding: 0; background: none !important; color: #000; text-align: left; font-size: 12pt; } .steps p { padding: 0; line-height: 1.45; max-width: none; opacity: 1 !important; color: #000 !important; }
+.timer-chip { background: none; border: 0; padding: 0; color: #000; font-weight: inherit; } .timer-chip .px { display: none; } a { color: #000; text-decoration: none; } .fine, .credit { font-size: 9pt; color: #333; }
+.shop { columns: 2; } .ticks label { min-height: 0; padding: 3px 0; } .ticks li { border: 0; }
+body, main { min-height: 0; } .steps li { align-items: start; } .ticks small, .facts dt, .ings span { color: #000; } .step-n { line-height: 1.45; }

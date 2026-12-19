@@ -1,0 +1,7 @@
+# Render settings: a static site with nothing to build.
+services:
+  - type: web
+    name: crumb-and-kettle
+    runtime: static
+    buildCommand: "true"
+    staticPublishPath: .

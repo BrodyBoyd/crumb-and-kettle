@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite sheet preview</title>
+<style>
+  body { margin: 0; padding: 16px; background: #6d8f4e; color: #3a1d2e; font: 13px/1.3 ui-monospace, Consolas, monospace; }
+  h1, h2 { margin: 18px 0 8px; color: #fffdf3; text-shadow: 2px 2px 0 #3a1d2e; }
+  h1 { margin-top: 0; }
+  canvas, img { image-rendering: pixelated; display: block; }
+  .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 6px; }
+  .cell { display: flex; align-items: end; gap: 8px; padding: 6px 8px; position: relative; padding-top: 20px; }
+  .cell b { position: absolute; top: 3px; left: 8px; font-weight: 600; }
+  .parch .cell { background: #fbecc8; }
+  .wood .cell { background: #a05a2f; color: #fff8e6; }
+  .bare { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; background: #fbecc8; }
+  .frames { display: flex; flex-wrap: wrap; gap: 18px; align-items: start; }
+  .f { display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; border-style: solid; border-color: transparent; }
+  .scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 10px; }
+  .scenes figure, .wide figure { margin: 0; }
+  figcaption { color: #fffdf3; }
+  .scene { height: 260px; overflow: hidden; position: relative; }
+  .safe { position: absolute; outline: 2px dashed #fff; pointer-events: none; }
+</style>
+</head>
+<body>
+<h1>Sprite sheet preview</h1>
+<p style="color:#fffdf3">Add <code>?only=bare</code>, <code>parch</code>, <code>wood</code>, <code>frames</code>, <code>scenes</code> or <code>sizes</code> to see one section; <code>&amp;safe</code> marks the title-safe area.</p>
+
+<section id="bare"><h2>Read without labels, 32px</h2><div class="bare"></div></section>
+<section id="frames"><h2>Nine-slice frames</h2><div class="frames"></div><h2>Idle frames</h2><div class="bare anim"></div></section>
+<section id="parch"><h2>On parchment: 2x, 3x, 6x</h2><div class="sheet parch"></div></section>
+<section id="wood"><h2>On wood: 2x, 3x, 6x</h2><div class="sheet wood"></div></section>
+<section id="sizes"><h2>Scene at different widths</h2><div class="wide"></div></section>
+<section id="scenes"><h2>Scene: 4 seasons by 4 times</h2><div class="scenes"></div></section>
+
+<script src="js/sprites.js"></script>
+<script src="js/scene.js"></script>
+<script>
+(function () {
+  var S = CB.sprites, q = new URLSearchParams(location.search), only = q.get('only');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function on(id) { var keep = !only || only === id; if (!keep) document.getElementById(id).remove(); return keep; }
+
+  if (on('bare')) S.names().forEach(function (n) { document.querySelector('#bare .bare').append(S.draw(n, { scale: 2 })); });
+  ['parch', 'wood'].forEach(function (id) {
+    if (!on(id)) return;
+    S.names().forEach(function (n) {
+      var c = el('div', 'cell');
+      c.append(el('b', '', n), S.draw(n, { scale: 2 }), S.draw(n, { scale: 3 }), S.draw(n, { scale: 6 }));
+      document.querySelector('#' + id + ' .sheet').append(c);
+    });
+  });
+  if (on('frames')) {
+    ['wood', 'parchment', 'slot', 'slot-active', 'button', 'button-press'].forEach(function (k) {
+      [[0, 0], [130, 60], [310, 190]].forEach(function (wh) {
+        var i = S.frameInfo(k, 3), f = el('div', 'f', wh[0] > 100 ? k : '');
+        f.style.width = Math.max(wh[0], i.slice * 2 + 24) + 'px';
+        f.style.height = Math.max(wh[1], i.slice * 2 + 24) + 'px';
+        f.style.borderWidth = i.slice + 'px';
+        f.style.borderImage = S.frameCSS(k, 3);
+        if (k === 'wood') f.style.color = '#fff8e6';
+        if (wh[0] === 0 && k.indexOf('slot') === 0) f.append(S.draw('apple', { scale: 2 }));
+        document.querySelector('#frames .frames').append(f);
+      });
+    });
+    ['cat', 'hen'].forEach(function (n) {
+      var fr = S.frames(n, 6), img = el('img'), i = 0;
+      img.alt = ''; img.src = fr[0];
+      setInterval(function () { img.src = fr[i = (i + 1) % fr.length]; }, 350);
+      var box = document.querySelector('#frames .anim');
+      box.append(img);
+      fr.forEach(function (u) { var m = el('img'); m.alt = ''; m.src = u; box.append(m); });
+    });
+  }
+  function scene(box, w, h, season, time) {
+    var fig = el('figure'), d = el('div', 'scene');
+    if (w) d.style.width = w + 'px';
+    d.style.height = h + 'px';
+    fig.append(d, el('figcaption', '', season + ', ' + time + (w ? ', ' + w + 'x' + h : '')));
+    box.append(fig);
+    var s = CB.scene.mount(d, { season: season, time: time, reducedMotion: q.has('still') });
+    if (q.has('safe')) {
+      var r = s.safeArea(), m = el('div', 'safe');
+      m.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      d.append(m);
+    }
+  }
+  if (on('sizes') && CB.scene) {
+    var wbox = document.querySelector('#sizes .wide'), se = q.get('season') || 'spring', t = q.get('time') || 'day';
+    [[360, 280], [768, 300], [1280, 380], [1920, 480], [2560, 560]].forEach(function (s) {
+      if (!q.get('w') || +q.get('w') === s[0]) scene(wbox, s[0], s[1], se, t);
+    });
+  }
+  if (on('scenes') && CB.scene) {
+    ['spring', 'summer', 'autumn', 'winter'].forEach(function (s) {
+      ['morning', 'day', 'evening', 'night'].forEach(function (t) { scene(document.querySelector('#scenes .scenes'), 0, 260, s, t); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
